@@ -139,7 +139,8 @@ fr:{title:'Suivi (lecture seule)',open:'Choisir le fichier',refresh:'Actualiser'
  h_date:'Date',h_time:'Heure',h_user:'Utilisateur',h_amt:'Montant',h_rem:'Remise',h_net:'Net',h_n:'N°',h_cl:'Client',h_st:'État',h_des:'Désignation',h_q:'Qté',h_pa:'P. achat',h_pv:'P. vente',h_va:'Val. achat',h_vv:'Val. vente',h_fam:'Famille',h_fo:'Fournisseur',h_tot:'Total',h_name:'Nom',h_tel:'Téléphone',h_bal:'Solde',h_type:'Type',h_motif:'Motif',h_pu:'P.U',h_ben:'Bénéfice',h_app:'Appareil',h_panne:'Panne',h_tech:'Technicien',h_prod:'Produit',h_cout:'Coût',h_kind:'Opération',h_ref:'Réf.',
  c_prod:'Produits',c_va:"Valeur d'achat",c_vv:'Valeur de vente',c_mg:'Marge',c_nb:'Nombre',c_debt:'Avec solde ≠ 0',c_tot:'Solde total',c_click:'Touchez une ligne pour le détail',c_exp:'Total dépenses',c_ops:'Opérations',
  m_sales:'Ventes',m_buy:'Achats',m_left:'Stock restant',m_pay:'Règlements',m_bills:'Total achats',m_pays:'Total règlements',k_bl:'Vente BL',k_vc:'Comptoir',k_ac:'Achat',k_reg:'Règlement',items:'Articles',
- debt:'(dû)',sold:'Quantité vendue',adv:'(avance)'},
+ debt:'(dû)',sold:'Quantité vendue',adv:'(avance)',
+ hr_on:"Activer la recherche par heure",hr_from:'De (heure)',hr_to:"À (heure)",c_bl_sale:'Total des ventes',c_bl_debt:'Total des dettes',c_bl_net:'Net'},
 ar:{title:'مراقبة (قراءة فقط)',open:'اختيار الملف',refresh:'تحديث',auto:'تلقائي (دقيقة)',from:'من',to:'إلى',show:'عرض',search:'بحث',user:'المستخدم',all_u:'— الكل —',home:'الرئيسية',fs_on:'ملء الشاشة',fs_off:'الخروج من ملء الشاشة',fs_no:'ملء الشاشة غير متوفر في هذا المتصفح',
  fs_ios_btn:'ملء الشاشة (آيفون/آيباد)',fs_ios:'على الآيفون/الآيباد : اضغط على أيقونة المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية». بعد ذلك افتح التطبيق من هذه الأيقونة : سيظهر بملء الشاشة بدون شريط Safari. (متصفح Safari لا يسمح بتفعيل ملء الشاشة بطريقة أخرى، في أي موقع.)',
  q_today:'اليوم',q_week:'هذا الأسبوع',q_month:'هذا الشهر',q_year:'هذه السنة',q_all:'الكل',
@@ -151,7 +152,8 @@ ar:{title:'مراقبة (قراءة فقط)',open:'اختيار الملف',refr
  h_date:'التاريخ',h_time:'الوقت',h_user:'المستخدم',h_amt:'المبلغ',h_rem:'الخصم',h_net:'الصافي',h_n:'رقم',h_cl:'الزبون',h_st:'الحالة',h_des:'الإسم',h_q:'الكمية',h_pa:'سعر الشراء',h_pv:'سعر البيع',h_va:'قيمة الشراء',h_vv:'قيمة البيع',h_fam:'العائلة',h_fo:'المورد',h_tot:'المجموع',h_name:'الإسم',h_tel:'الهاتف',h_bal:'الرصيد',h_type:'النوع',h_motif:'السبب',h_pu:'السعر',h_ben:'الربح',h_app:'الجهاز',h_panne:'العطل',h_tech:'التقني',h_prod:'المنتج',h_cout:'التكلفة',h_kind:'العملية',h_ref:'المرجع',
  c_prod:'المنتجات',c_va:'قيمة الشراء',c_vv:'قيمة البيع',c_mg:'هامش الربح',c_nb:'العدد',c_debt:'برصيد ≠ 0',c_tot:'مجموع الأرصدة',c_click:'اضغط على سطر لعرض التفاصيل',c_exp:'إجمالي المصاريف',c_ops:'العمليات',
  m_sales:'المبيعات',m_buy:'المشتريات',m_left:'المتبقي',m_pay:'التسديدات',m_bills:'إجمالي المشتريات',m_pays:'إجمالي التسديدات',k_bl:'بيع BL',k_vc:'تجزئة',k_ac:'شراء',k_reg:'تسديد',items:'الأصناف',
- debt:'(دين)',sold:'الكمية المباعة',adv:'(تقديم)'}};
+ debt:'(دين)',sold:'الكمية المباعة',adv:'(تقديم)',
+ hr_on:'تفعيل البحث بالساعة',hr_from:'من الساعة',hr_to:'إلى الساعة',c_bl_sale:'إجمالي البيع',c_bl_debt:'إجمالي الديون',c_bl_net:'الصافي'}};
 let LANG = 'ar'; try{ LANG = localStorage.getItem('sv_lang2') || 'ar'; }catch(e){}
 const t = k => (TXT[LANG] && TXT[LANG][k]) || k;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -280,11 +282,12 @@ const L = n => (DB && DB[n]) || [];
 const ST = {};
 const PAGES = [
   {id:'dash', perm:'benefice', k:'t_dash'},
-  {id:'vc', perm:'vente_comptoir', k:'t_vc', date:'date_v', order:rows => [...rows].sort((a, b) => String(b.time || b.date_v || '').localeCompare(String(a.time || a.date_v || ''))), user:'utilisateur', find:r => [r.cod_vente, r.utilisateur], src:() => L('vente_comptoir'),
+  {id:'vc', perm:'vente_comptoir', k:'t_vc', date:'date_v', hour:1, order:rows => [...rows].sort((a, b) => String(b.time || b.date_v || '').localeCompare(String(a.time || a.date_v || ''))), user:'utilisateur', find:r => [r.cod_vente, r.utilisateur], src:() => L('vente_comptoir'),
     cols:[{h:'h_n', f:r => r.cod_vente}, {h:'h_date', f:r => dd(r.date_v), }, {h:'h_time', f:r => vtime(r) || '-', n:1}, {h:'h_user', f:r => '<span class="bdg">' + esc(r.utilisateur || '-') + '</span>', raw:1}, {h:'h_amt', f:r => fmt(r.montant), n:1, b:1}, {h:'h_rem', f:r => fmt(r.remise), n:1}],
     sum:r => pn(r.montant), click:r => vcDetail(r)},
   {id:'bl', perm:'bl', k:'t_bl', date:'date', find:r => [r.cod_bl, r.nom_cl], src:() => L('bl').filter(validBl),
     cols:[{h:'h_n', f:r => r.cod_bl, b:1}, {h:'h_date', f:r => dd(r.date)}, {h:'h_cl', f:r => r.nom_cl || '-', des:1}, {h:'h_amt', f:r => fmt(r.montant), n:1}, {h:'h_rem', f:r => fmt(r.remise), n:1}, {h:'h_net', f:r => fmt(r.net), n:1, b:1}, {h:'h_st', f:r => { const e = r.etat_bl || ''; return '<span class="bdg ' + (/Factur/.test(e) ? 'o' : /Non/.test(e) ? 'w' : 'b') + '">' + esc(e || '—') + '</span>'; }, raw:1}],
+    cards:rows => [['', 'c_bl_sale', rows.reduce((s, r) => s + pn(r.montant), 0)], ['r', 'c_bl_debt', rows.reduce((s, r) => s + pn(r.reste_bon), 0)], ['g', 'c_bl_net', rows.reduce((s, r) => s + pn(r.net), 0)]],
     sum:r => pn(r.net), click:r => blDetail(r.cod_bl)},
   {id:'stock', perm:'stock', k:'t_stock', find:r => [r.designation, r.famille, r.ref], src:() => L('produit').filter(r => r.type_article !== 'Préstation' && !/^Produit Diver/i.test(r.designation || '')),
     cols:[{h:'h_des', f:r => r.designation || '-', des:1}, {h:'h_q', f:r => '<span class="' + (pn(r.qte_restante) <= 0 ? 'neg' : '') + '">' + qtyf(r.qte_restante) + '</span>', raw:1, n:1}, {h:'h_pa', f:r => fmt(r.prix_achat), n:1}, {h:'h_pv', f:r => fmt(r.prix_vent_detail), n:1}, {h:'h_va', f:r => fmt(pn(r.prix_achat) * pn(r.qte_restante)), n:1}, {h:'h_vv', f:r => fmt(pn(r.prix_vent_detail) * pn(r.qte_restante)), n:1, b:1}, {h:'h_fam', f:r => '<span class="bdg">' + esc(r.famille || '-') + '</span>', raw:1}],
@@ -338,6 +341,9 @@ function buildPages(){
     const d = document.createElement('div'); d.className = 'pg'; d.id = 'p-' + p.id;
     ST[p.id] = {from:'', to:'', q:'', user:'', page:1};
     d.innerHTML = '<div class="flt">' + (p.date ? '<div class="f"><label data-i="from"></label><input type="date" id="f-' + p.id + '-a"/></div><div class="f"><label data-i="to"></label><input type="date" id="f-' + p.id + '-b"/></div>' : '') +
+      (p.hour ? '<div class="f"><label style="display:flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="f-' + p.id + '-ho"/><span data-i="hr_on"></span></label></div>' +
+        '<div class="f" id="hrbox1-' + p.id + '" style="display:none"><label data-i="hr_from"></label><input type="time" id="f-' + p.id + '-ha"/></div>' +
+        '<div class="f" id="hrbox2-' + p.id + '" style="display:none"><label data-i="hr_to"></label><input type="time" id="f-' + p.id + '-hb"/></div>' : '') +
       (p.user ? '<div class="f"><label data-i="user"></label><select id="f-' + p.id + '-u"></select></div>' : '') +
       '<div class="f grow"><label data-i="search"></label><input id="f-' + p.id + '-q" type="search" autocomplete="off"/></div></div>' +
       '<div class="cards" id="k-' + p.id + '"></div><div class="tot" id="s-' + p.id + '"></div><div class="tw"><table><thead id="h-' + p.id + '"></thead><tbody id="b-' + p.id + '"></tbody></table></div><div class="pgn" id="g-' + p.id + '"></div>';
@@ -359,6 +365,11 @@ function draw(id){
   const p = PAGES.find(x => x.id === id); if(!p || !DB) return;
   let rows = p.src(); const g = k => { const e = $('f-' + id + '-' + k); return e ? e.value : ''; };
   if(p.date) rows = rows.filter(r => inR(r[p.date], g('a'), g('b')));
+  if(p.hour){
+    const ho = $('f-' + id + '-ho'), on = !!(ho && ho.checked);
+    const b1 = $('hrbox1-' + id), b2 = $('hrbox2-' + id); if(b1) b1.style.display = on ? '' : 'none'; if(b2) b2.style.display = on ? '' : 'none';
+    if(on){ const ha = g('ha'), hb = g('hb'); rows = rows.filter(r => { const tm = vtime(r); if(!tm) return false; if(ha && tm < ha) return false; if(hb && tm > hb) return false; return true; }); }
+  }
   if(p.user){ const sel = $('f-' + id + '-u'), cur = sel.value; const us = [...new Set(p.src().map(r => r[p.user]).filter(Boolean))].sort(); sel.innerHTML = '<option value="">' + esc(t('all_u')) + '</option>' + us.map(u => '<option>' + esc(u) + '</option>').join(''); sel.value = us.includes(cur) ? cur : ''; if(sel.value) rows = rows.filter(r => r[p.user] === sel.value); }
   const q = g('q').trim().toLowerCase(); if(q) rows = rows.filter(r => p.find(r).some(v => String(v == null ? '' : v).toLowerCase().includes(q)));
   rows = p.order ? p.order(rows) : (p.date ? sorted(rows, p.date) : rows);
